@@ -4,13 +4,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const znovu = async (f, n = 4) => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 700 * (i + 1))); } } };   // zkusí znovu při výpadku sítě
 const nahravac = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 export class Model {
   constructor(auto) { this.auto = auto; this.koren = new THREE.Group(); this.koren.rotation.order = 'YXZ'; this.klopeni = 0; this.kyv = 0; this.zdvih = 0; }
 
   async nacti(postup) {
-    const g = await nahravac.loadAsync(`auta/${this.auto.id}.glb`, e => postup?.(e.loaded / (e.total || 5e6)));
+    const g = await znovu(() => nahravac.loadAsync(`auta/${this.auto.id}.glb`, e => postup?.(e.loaded / (e.total || 5e6))));
     this.karos = new THREE.Group(); this.koren.add(this.karos);
     this.skla = []; this.sklaMat = new Set();
     g.scene.traverse(o => {

@@ -11,6 +11,7 @@ import { Dotyk, jeDotyk } from './dotyk.js';
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const cas = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;
 const cislo = n => Math.round(n).toLocaleString('cs-CZ');
+const znovu = async (f, n = 4) => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 700 * (i + 1))); } } };   // zkusí znovu při výpadku sítě
 
 const KLIC = 'hillclimb-sedlo-v1';
 let ulozeno = {};
@@ -316,7 +317,8 @@ function snimek(dt, t) {
   try {
     if (location.protocol === 'file:') throw new Error('file');
     hlas('Načítám trasu', 0.08);
-    const [d, bin] = await Promise.all([fetch('data/trasa.json').then(x => x.json()), fetch('data/teren.bin').then(x => x.arrayBuffer()), document.fonts.load('700 40px "Saira Condensed"').catch(() => {})]);
+    const stahni = (u, typ) => znovu(() => fetch(u).then(x => { if (!x.ok) throw new Error(u + ' ' + x.status); return x[typ](); }));
+    const [d, bin] = await Promise.all([stahni('data/trasa.json', 'json'), stahni('data/teren.bin', 'arrayBuffer'), document.fonts.load('700 40px "Saira Condensed"').catch(() => {})]);
     hlavni = new Trat(d); nastavTrasu(); svet = new Svet(hlavni, bin); await svet.postav(hlas); svet.nastavTrasu(nast.start, nast.trat);
     kour = new Kour(svet.scena); stopy = new Stopy(svet.scena); teckaNa = mapa();
     svet.obdobi(nast.pocasi, r);
@@ -334,6 +336,6 @@ function snimek(dt, t) {
     hlas('Hotovo', 1); naStav('menu'); requestAnimationFrame(smycka);
     globalThis.hra = { get vuz() { return vuz; }, get model() { return model; }, get zavod() { return zavod; }, get obraz() { return obraz; }, get trat() { return trat; }, hlavni, svet, r, kam, vst, nast, nastavTrasu, dejAuto, jed, snimek, obdobi, get stav() { return stav; } };   // pro ladění v konzoli
   } catch (e) {
-    chyba(e.message === 'file' ? 'Hru spusť souborem „Spustit hru.bat“. Otevřít index.html přímo nestačí.' : 'Hru se nepodařilo načíst: ' + e.message, e);
+    chyba(e.message === 'file' ? 'Hru spusť souborem „Spustit hru.bat“. Otevřít index.html přímo nestačí.' : 'Hru se nepodařilo načíst' + (e?.message ? ': ' + e.message : '. Některý soubor se nestáhl, zkontroluj připojení a obnov stránku.'), e);
   }
 })();

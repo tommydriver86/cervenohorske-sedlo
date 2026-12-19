@@ -36,6 +36,7 @@ const platno = (w, h, kresli) => {
   return t;
 };
 
+const znovu = async (f, n = 4) => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 700 * (i + 1))); } } };   // zkusí znovu při výpadku sítě
 export class Svet {
   constructor(trat, bin) {
     this.trat = trat;
@@ -125,11 +126,12 @@ export class Svet {
   // --- Terén -------------------------------------------------------------
   // Letecké snímky ČÚZK: přehled celé mapy + ostřejší bloky 512 m kolem silnice.
   async nactiOrto() {
-    const info = await fetch('data/orto/bloky.json').then(r => r.json());
+    const info = await znovu(() => fetch('data/orto/bloky.json').then(r => { if (!r.ok) throw new Error('bloky.json ' + r.status); return r.json(); }));
     const L = new THREE.TextureLoader();
-    const nac = f => L.loadAsync('data/orto/' + f).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; t.needsUpdate = true; return t; });
+    const nac = f => znovu(() => L.loadAsync('data/orto/' + f)).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; t.needsUpdate = true; return t; });
     this.orto = { prehled: { tex: await nac('prehled.jpg'), okno: info.prehled }, bloky: new Map() };
-    await Promise.all(info.bloky.map(async b => this.orto.bloky.set(b.bx + ',' + b.bz, { tex: await nac(`b_${b.bx}_${b.bz}.jpg`), okno: b.okno })));
+    // dlaždice, která se ani napodruhé nestáhne, se nahradí přehledovým snímkem (jen méně ostrý)
+    await Promise.all(info.bloky.map(async b => { try { this.orto.bloky.set(b.bx + ',' + b.bz, { tex: await nac(`b_${b.bx}_${b.bz}.jpg`), okno: b.okno }); } catch (e) { console.warn('Letecký snímek se nenačetl:', b.bx, b.bz); } }));
   }
 
   postavTeren() {
