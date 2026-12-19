@@ -73,6 +73,13 @@ kbd + kbd { margin-left: 0; }
 .dotyk { touch-action: manipulation; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .dotyk .jen-dotyk { display: block; }
 .dotyk .klavesy { display: none; }
+/* Na telefonu je „Na start“ vždy vidět: lišta přišpendlená ke spodnímu okraji */
+.dotyk #menu .start { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; justify-content: space-between; gap: 12px;
+  padding: 18px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: linear-gradient(#0d2a1c00, #0d2a1cf2 40%); }
+.dotyk #menu .start .hlavni { flex: 0 0 auto; min-width: 150px; }
+.dotyk #rekord { text-align: left; font-size: 14px; }
+.dotyk #garaz { padding-bottom: 96px; }
+@media (orientation: portrait) { .dotyk #menu header p { display: none; } }
 .dotyk .dotyk-napoveda { display: block; padding: 6px clamp(16px, 4vw, 56px) 18px; font-size: 15px; opacity: .85; }
 .dotyk[data-stav=jizda] #dotyk { display: block; inset: 0; touch-action: none; }
 #dotyk button { position: absolute; touch-action: none; background: #0d2a1c55; border: 2px solid #ffffff55; color: #fff; font-weight: 700; letter-spacing: .04em; backdrop-filter: blur(2px); -webkit-user-select: none; }
