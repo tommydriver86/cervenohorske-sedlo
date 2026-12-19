@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d2a1c">
+<title>Hill Climb Červenohorské sedlo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f6b3a'/><path d='M4 26 13 9l5 8 3-4 7 13z' fill='white'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="styl.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body data-stav="nacitani">
+<canvas id="platno"></canvas>
+
+<section id="nacitani">
+  <h1>Červenohorské sedlo</h1>
+  <p id="nacText">Načítám trasu</p>
+  <div class="prubeh"><i id="nacPruh"></i></div>
+</section>
+
+<section id="menu">
+  <header>
+    <h1>Červenohorské sedlo</h1>
+    <p>Závod z Koutů nad Desnou na Červenohorské sedlo (7,7 km), nebo dál přes sedlo dolů do Domašova a údolím Bělé až k Chatě Na Mlýně (19,3 km). Startovat jde i ze sedla nebo od Chaty Na Mlýně a jet obráceně. Prázdná silnice, 12 serpentin.</p>
+  </header>
+  <div id="garaz">
+    <div class="vuz">
+      <button id="predchozi" aria-label="Předchozí auto">‹</button>
+      <div><h2 id="vuzJmeno"></h2><p id="vuzPopis"></p></div>
+      <button id="dalsi" aria-label="Další auto">›</button>
+    </div>
+    <dl id="vuzData"></dl>
+    <div class="volby">
+      <fieldset><legend>Start</legend><div id="start" class="prepinac"></div></fieldset>
+      <fieldset><legend>Cíl</legend><div id="trat" class="prepinac"></div></fieldset>
+      <fieldset><legend>Počasí</legend><div id="pocasi" class="prepinac"></div></fieldset>
+      <fieldset><legend>Asistenti</legend><div id="asistenti" class="prepinac"></div></fieldset>
+      <fieldset class="jen-dotyk"><legend>Zatáčení</legend><div id="rizeni" class="prepinac"></div></fieldset>
+      <fieldset><legend>Řazení</legend><div id="razeni" class="prepinac"></div></fieldset>
+      <fieldset><legend>Grafika</legend><div id="kvalita" class="prepinac"></div></fieldset>
+    </div>
+    <div class="start"><p id="rekord"></p><button id="jet" class="hlavni">Na start</button></div>
+  </div>
+  <p class="dotyk-napoveda">Telefon drž na šířku jako volant. Vpravo plyn, vlevo brzda a ruční brzda. Nahoře pauza, kamera, návrat na silnici a vyrovnání volantu (⦿).</p>
+  <p class="klavesy"><kbd>↑</kbd><kbd>↓</kbd> plyn, brzda <kbd>←</kbd><kbd>→</kbd> volant <kbd>mezerník</kbd> ruční brzda <kbd>C</kbd> kamera (i kokpit) <kbd>R</kbd> zpět na silnici <kbd>Q</kbd><kbd>E</kbd> řazení <kbd>M</kbd> zvuk <kbd>Esc</kbd> pauza. Funguje i gamepad.</p>
+</section>
+
+<section id="hud" aria-hidden="true">
+  <div id="cas"><b id="hCas">0:00,00</b><span id="hMezi"></span></div>
+  <div id="drift"><b id="hDrift"></b><span id="hDriftInfo"></span></div>
+  <div id="vyska"><b id="hVyska"></b><span id="hKm"></span></div>
+  <svg id="mapa" viewBox="0 0 100 190"></svg>
+  <div id="pristroje">
+    <div id="otacky"><i id="hRpm"></i></div>
+    <div class="rada"><b id="hStupen">1</b><div><b id="hRych">0</b><span>km/h</span></div></div>
+    <div class="pedaly"><i id="hBrzda"></i><i id="hPlyn"></i></div>
+  </div>
+  <div id="zprava"></div>
+</section>
+
+<section id="dotyk" aria-hidden="true">
+  <div class="horni"><button id="dStred" title="Vyrovnat volant">⦿</button><button id="dZpet" title="Zpět na silnici">R</button><button id="dKamera" title="Kamera">◉</button><button id="dPauza" title="Pauza">❚❚</button></div>
+  <button id="dVlevo" class="ped">◀</button><button id="dVpravo" class="ped">▶</button>
+  <button id="dRucka" class="ped">RUČNÍ</button><button id="dBrzda" class="ped">BRZDA</button>
+  <button id="dDolu" class="ped">−</button><button id="dNahoru" class="ped">+</button><button id="dPlyn" class="ped">PLYN</button>
+</section>
+<section id="otoc"><div><b>⟲</b><p>Otoč telefon na šířku</p></div></section>
+<section id="pauza" class="okno"><div><h2>Pauza</h2><button id="pokracovat" class="hlavni">Pokračovat</button><button id="znovu1">Znovu od startu</button><button id="doMenu1">Do garáže</button></div></section>
+<section id="cil" class="okno"><div><h2 id="cNadpis"></h2><p id="cCas"></p><dl id="cData"></dl><button id="znovu2" class="hlavni">Jet znovu</button><button id="doMenu2">Do garáže</button></div></section>
+<p id="zdroj">Letecké snímky a výškopis DMR 5G: © ČÚZK (CC BY 4.0). Silnice a budovy: © přispěvatelé OpenStreetMap (ODbL).</p>
+<noscript>Hra potřebuje JavaScript.</noscript>
+<script type="module" src="js/hra.js"></script>
+</body>
+</html>
